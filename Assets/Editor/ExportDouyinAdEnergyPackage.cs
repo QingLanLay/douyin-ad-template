@@ -20,6 +20,7 @@ public static class ExportDouyinAdEnergyPackage
         "Assets/Editor/DouyinUnity6000Compat",
         "Assets/Plugins/WebGL/DouyinUnity6FileAccess.jslib",
         "Assets/Plugins/WebGL/FeedPlaybackAudio.jslib",
+        "Assets/Plugins/WebGL/FeedViewportBridge.jslib",
         "Assets/Plugins/WebGL/DouyinUnity6ImplicitExit.jslib",
         "Assets/Editor/AdTestLifecyclePrefabBuilder.cs"
     };

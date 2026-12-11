@@ -23,6 +23,13 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private FeedLaunchContext context;
     private bool listenerRegistered;
     private bool lifecycleRegistered;
+    private FeedViewportController viewportController;
+    private FeedViewportController Viewport => viewportController ?? (viewportController = new FeedViewportController(this));
+
+    // 由包内jslib的真实onWindowResize回调调用，不创建额外GameObject。
+    [UnityEngine.Scripting.Preserve]
+    public void OnFeedViewportChanged(string unused) { viewportController?.OnHostResize(); }
+
     private bool enterHandled;
     private bool enterPending;
     private bool exitPending;
@@ -510,6 +517,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
         {
             if (activeLaunchRequest != null) AbortNativeRequest(activeLaunchRequest);
             activeLaunchRequest = null;
+            viewportController?.Dispose();
             Playback?.Dispose();
             if (isDirectPlay) SessionEnded?.Invoke(context);
             instance = null;
@@ -795,6 +803,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private void HandleAppShow(Dictionary<string, object> args)
     {
         if (!isDirectPlay) return;
+        Viewport.Begin();
         bool wasVisible = isAppVisible;
         isAppVisible = true;
         if (isInFullGame)
@@ -815,6 +824,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private void HandleAppHide()
     {
         if (!isDirectPlay) return;
+        viewportController?.Hide();
         bool wasVisible = isAppVisible;
         isAppVisible = false;
         if (isInFullGame)
@@ -845,6 +855,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private void HandleFeedEnterSignal()
     {
         if (!isDirectPlay || isInFullGame) return;
+        Viewport.Begin();
         if (cardShowDispatched && context != null) CardHidden?.Invoke(context);
         isInFullGame = true;
         isAppVisible = true;
@@ -859,6 +870,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private void HandleFeedExitSignal()
     {
         if (!isDirectPlay || !isInFullGame) return;
+        viewportController?.Hide();
         isInFullGame = false;
         isAppVisible = false;
         isCardVisible = false;
