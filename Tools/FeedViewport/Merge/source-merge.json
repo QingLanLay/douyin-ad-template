@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-11",
+  "base": "76f73b4d46508ba24988e1228d0b7782d93bb260",
+  "sourceCommit": "3111493b515ae6e438f26a55c2156f258cc46e48",
+  "sourceBranch": "fix/feed-viewport-source-20261211",
+  "files": [
+    "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedRecommendationManager.cs",
+    "Assets/Editor/ExportDouyinAdEnergyPackage.cs",
+    "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedViewportController.cs",
+    "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedViewportController.cs.meta",
+    "Assets/Plugins/WebGL/FeedViewportBridge.jslib",
+    "Assets/Plugins/WebGL/FeedViewportBridge.jslib.meta"
+  ],
+  "scope": "Unity源码窗口修复；不含整包、版本号、复访逻辑、项目配置或场景",
+  "sourceOnly": true
+}
