@@ -53,6 +53,7 @@ internal sealed class FeedPreviewGameView
         if (!Bind()) return false;
         try
         {
+            // 仅切换 Editor GameView 测试尺寸；不修改 PlayerSettings、运行时分辨率或玩法区域。
             int width = portrait ? 1179 : 2556;
             int height = portrait ? 2556 : 1179;
             Type type = group.GetType();

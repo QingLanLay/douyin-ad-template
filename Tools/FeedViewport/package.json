@@ -1,0 +1,16 @@
+{
+  "name": "douyin-feed-viewport-tools",
+  "version": "1.0.25",
+  "private": true,
+  "description": "推荐流窗口交接代码生成与离线回归测试",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync": "node Sync-FeedViewport.cjs",
+    "test": "node --test test-viewport-bridge.cjs ../../Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport/tests/feed-viewport.test.cjs ../../Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport/tests/feed-viewport-controller.test.cjs"
+  },
+  "devDependencies": {
+    "acorn": "8.15.0"
+  }
+}

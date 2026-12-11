@@ -82,7 +82,7 @@ public sealed class FeedRecommendationDebuggerWindow : EditorWindow
                 Rect area = GUILayoutUtility.GetRect(100, 100, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
                 Texture texture = EditorApplication.isPlaying ? gameView.ReadFrame() : null;
                 FeedPreviewOverlay.Draw(area, texture, portrait, occlusion, lightPortraitOverlay, guides, coveredFraction, Manager, Selected, PreviewNext);
-                EditorGUILayout.HelpBox("镜像包含真实游戏 UI。游戏操作在 Game 窗口进行；这里的「立即去玩 / 下一条」直接驱动模拟生命周期。遮挡按截图近似，不是官方精确安全区。", MessageType.None);
+                EditorGUILayout.HelpBox("镜像包含真实游戏 UI，操作在 Game 窗口进行。顶部18%、底部25%～55%仅模拟宿主遮挡，不限制玩法高度；不得为避让而整体上移或缩小玩法。GameView尺寸仅用于测试，不写入运行时分辨率。", MessageType.None);
                 if (!string.IsNullOrEmpty(gameView.Error)) EditorGUILayout.HelpBox(gameView.Error, MessageType.Warning);
             }
         }

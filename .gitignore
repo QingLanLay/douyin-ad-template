@@ -45,3 +45,6 @@ desktop.ini
 /.artifacts/
 /.codex/
 /.workbuddy/
+
+# 推荐流窗口测试的本地依赖
+/Tools/FeedViewport/node_modules/

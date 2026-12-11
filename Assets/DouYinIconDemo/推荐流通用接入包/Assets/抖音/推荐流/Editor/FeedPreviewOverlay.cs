@@ -2,7 +2,7 @@ using System;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>推荐流宿主遮挡示意；按参考截图比例绘制，仅存在于调试窗口，不进入 Player。</summary>
+/// <summary>推荐流宿主遮挡示意；比例只用于外层覆盖，不限制玩法高度、不修改相机或玩法坐标。仅存在于调试窗口，不进入 Player。</summary>
 internal static class FeedPreviewOverlay
 {
     private static Font previewFont;

@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-11",
+  "version": "1.0.25",
+  "sourceGame": {
+    "project": "D:/UnityProj/捏蚂蚁",
+    "engine": "native JS Canvas2D",
+    "version": "feed-window-20261211-1",
+    "acceptance": "user-confirmed iOS device pass on 2026-12-11"
+  },
+  "packages": [
+    {
+      "family": "2022",
+      "package": "2022版DouyinAdEnergySystem_v1.0.25_20261211.unitypackage",
+      "bytes": 19256484,
+      "editor": "2022.3.62f1c1",
+      "embeddedCodeFiles": [
+        "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedRecommendationManager.cs",
+        "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedViewportController.cs",
+        "Assets/Plugins/WebGL/FeedViewportBridge.jslib",
+        "Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport/feed-viewport.js",
+        "Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport/feed-viewport-controller.js",
+        "Assets/DouYinIconDemo/推荐流通用接入包/推荐流窗口交接.md"
+      ],
+      "sourceBytesMatch": true,
+      "playerScriptCompilation": true,
+      "returnReadinessChecks": 8,
+      "unityDeviceAcceptance": false,
+      "installed": "C:\\Users\\HXZ\\.codex\\skills\\unity-douyin-template-import\\assets\\packages\\2022\\2022版DouyinAdEnergySystem_v1.0.25_20261211.unitypackage"
+    },
+    {
+      "family": "6000",
+      "package": "6000版DouyinAdEnergySystem_v1.0.25_20261211.unitypackage",
+      "bytes": 19257980,
+      "editor": "6000.0.46f1",
+      "embeddedCodeFiles": [
+        "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedRecommendationManager.cs",
+        "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedViewportController.cs",
+        "Assets/Plugins/WebGL/FeedViewportBridge.jslib",
+        "Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport/feed-viewport.js",
+        "Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport/feed-viewport-controller.js",
+        "Assets/DouYinIconDemo/推荐流通用接入包/推荐流窗口交接.md"
+      ],
+      "sourceBytesMatch": true,
+      "playerScriptCompilation": true,
+      "returnReadinessChecks": 8,
+      "unityDeviceAcceptance": false,
+      "installed": "C:\\Users\\HXZ\\.codex\\skills\\unity-douyin-template-import\\assets\\packages\\6000\\6000版DouyinAdEnergySystem_v1.0.25_20261211.unitypackage"
+    }
+  ],
+  "tests": {
+    "h5Module": 62,
+    "unityJsBridge": 41,
+    "passed": true
+  },
+  "skills": [
+    "douyin-mini-game-direct-play/SKILL.md",
+    "douyin-mini-game-direct-play/references/feed-viewport-and-input.md",
+    "h5-to-douyin-bugfix/references/play.md",
+    "unity-douyin-template-import/SKILL.md",
+    "unity-douyin-template-import/references/h5-sdk-integration.md"
+  ],
+  "boundary": "Both actual Editors compiled WebGL player scripts and exported packages. JS unit/VM tests passed. No full WebGL linking/SDK conversion or Unity-port device acceptance; no other game imported, no upload, original accepted game untouched.",
+  "repositoryPortability": {
+    "date": "2026-12-11",
+    "defaultSource": "Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport",
+    "requiresOriginalSkillDirectory": false,
+    "tests": 103,
+    "dependencyLock": "Tools/FeedViewport/package-lock.json",
+    "githubPush": "see commit and remote verification in chat"
+  }
+}

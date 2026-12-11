@@ -1,0 +1,18 @@
+{
+    "packageName": "2022版DouyinAdEnergySystem_v1.0.25_20261211",
+    "editorVersion": "2022.3.62f1c1",
+    "targetUnity": "2022.3.62f1（含c1）",
+    "uiPackage": "com.unity.ugui@1.0.0 + com.unity.textmeshpro@3.0.7",
+    "unity6000AutoCompatIncluded": true,
+    "feedPlaybackControllerIncluded": true,
+    "feedViewportControllerIncluded": true,
+    "feedViewportUnityDeviceVerified": false,
+    "nestedFeedSubtitlePrefabVerified": true,
+    "returnReadinessChecks": 8,
+    "allValidReturnIdsDefaultReadyVerified": true,
+    "checkedFunctionalPrefabs": 15,
+    "checkedTMPTexts": 19,
+    "reserializedAssets": 0,
+    "status": "passed",
+    "boundary": "Editor import/compilation and functional prefab reference checks; includes mandatory all-return-ID Editor coroutine checks; not real Store/Get success, full WebGL/SDK build or device acceptance."
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "family": "2022",
+    "package": "2022版DouyinAdEnergySystem_v1.0.25_20261211.unitypackage",
+    "bytes": 19256484,
+    "editor": "2022.3.62f1c1",
+    "embeddedCodeFiles": [
+      "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedRecommendationManager.cs",
+      "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedViewportController.cs",
+      "Assets/Plugins/WebGL/FeedViewportBridge.jslib",
+      "Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport/feed-viewport.js",
+      "Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport/feed-viewport-controller.js",
+      "Assets/DouYinIconDemo/推荐流通用接入包/推荐流窗口交接.md"
+    ],
+    "sourceBytesMatch": true,
+    "playerScriptCompilation": true,
+    "returnReadinessChecks": 8,
+    "unityDeviceAcceptance": false
+  },
+  {
+    "family": "6000",
+    "package": "6000版DouyinAdEnergySystem_v1.0.25_20261211.unitypackage",
+    "bytes": 19257980,
+    "editor": "6000.0.46f1",
+    "embeddedCodeFiles": [
+      "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedRecommendationManager.cs",
+      "Assets/DouYinIconDemo/推荐流通用接入包/Assets/抖音/推荐流/Core/FeedViewportController.cs",
+      "Assets/Plugins/WebGL/FeedViewportBridge.jslib",
+      "Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport/feed-viewport.js",
+      "Assets/DouYinIconDemo/推荐流通用接入包/H5/FeedViewport/feed-viewport-controller.js",
+      "Assets/DouYinIconDemo/推荐流通用接入包/推荐流窗口交接.md"
+    ],
+    "sourceBytesMatch": true,
+    "playerScriptCompilation": true,
+    "returnReadinessChecks": 8,
+    "unityDeviceAcceptance": false
+  }
+]

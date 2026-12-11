@@ -23,6 +23,13 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private FeedLaunchContext context;
     private bool listenerRegistered;
     private bool lifecycleRegistered;
+    private FeedViewportController viewportController;
+    private FeedViewportController Viewport => viewportController ?? (viewportController = new FeedViewportController(this));
+
+    // 由包内jslib的真实onWindowResize回调调用，不创建额外GameObject。
+    [UnityEngine.Scripting.Preserve]
+    public void OnFeedViewportChanged(string unused) { viewportController?.OnHostResize(); }
+
     private bool enterHandled;
     private bool enterPending;
     private bool exitPending;
@@ -33,6 +40,14 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private bool cardShowDispatched;
     private bool subscriptionPromptAttemptedThisSession;
     private bool returnScenesReadyReportedThisSession;
+    [Serializable] public sealed class FeedStoreResult
+    {
+        public int scene,attempts;
+        public string contentId,state,error;
+    }
+    private readonly List<FeedStoreResult> storeResults = new List<FeedStoreResult>();
+    public IReadOnlyList<FeedStoreResult> ReturnStoreResults => storeResults;
+    public event Action<FeedStoreResult> ReturnStoreChanged;
     private bool returnScenesReadyRequestInProgress;
     private float launchStartedAt;
     private int launchVersion;
@@ -348,8 +363,6 @@ public sealed class FeedRecommendationManager : MonoBehaviour
 
     private IEnumerator RefreshReturnSceneReadyDataCoroutine()
     {
-        // 复访入口生成前必须先调用 StoreFeedData。这里不能只依赖构建时打进包内的配置，
-        // 否则游戏发布后新增的复访 ContentID 无法被旧版本识别。
         returnScenesReadyRequestInProgress = true;
         FeedRecommendationConfig local = LoadLocalConfig();
         if (local == null)
@@ -362,7 +375,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
         string source = "本地";
         if (!string.IsNullOrWhiteSpace(local.RemoteConfigUrl))
         {
-            // 远程成功时以服务器内容为准；只有网络或 JSON 解析失败才使用包内配置兜底。
+            // 远程成功时只用远程列表；网络或解析失败才回退包内配置。
             FeedRemoteConfig remote = null;
             yield return RequestRemoteConfig(local.RemoteConfigUrl, local.RemoteTimeoutSeconds, value => remote = value);
             if (remote != null)
@@ -370,58 +383,60 @@ public sealed class FeedRecommendationManager : MonoBehaviour
                 contents = ConvertRemoteContents(remote);
                 source = "远程";
             }
-            else
-            {
-                Debug.LogWarning("[推荐流复访] 远程配置不可用，使用本地配置上报 StoreFeedData");
-            }
+            else Debug.LogWarning("[推荐流复访] 远程配置不可用，使用本地配置上报 StoreFeedData");
         }
 
         string readyTimestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-        var sceneContentIds = new Dictionary<int, string>();
-        string fallbackContentId = null;
+        // 按场景和 ContentID 去重，不能只按场景保留首条。
+        var returnContentKeys = new HashSet<string>(StringComparer.Ordinal);
+        var returnContents = new List<KeyValuePair<int, string>>();
         foreach (FeedContentConfig content in contents)
         {
-            // StoreFeedData 只处理复访渠道；每个场景优先使用显式 ContentID。
             if (content == null || content.channel != FeedUserChannel.ReturnVisit ||
                 string.IsNullOrWhiteSpace(content.contentId) || content.returnSceneId < 1 || content.returnSceneId > 3)
-            {
                 continue;
-            }
 
             string contentId = content.contentId.Trim();
+            if (!returnContentKeys.Add(content.returnSceneId + ":" + contentId)) continue;
             if (IsSimulationId(contentId))
             {
+                var skipped = storeResults.Find(value => value.scene == content.returnSceneId && value.contentId == contentId);
+                if (skipped == null)
+                {
+                    skipped = new FeedStoreResult { scene = content.returnSceneId, contentId = contentId, state = "SimulationSkipped" };
+                    storeResults.Add(skipped);
+                    ReturnStoreChanged?.Invoke(skipped);
+                }
                 Debug.Log("[推荐流复访] 占位未提交：" + contentId);
                 continue;
             }
-            if (fallbackContentId == null) fallbackContentId = contentId;
-            if (!sceneContentIds.ContainsKey(content.returnSceneId))
-            {
-                sceneContentIds.Add(content.returnSceneId, contentId);
-            }
+            returnContents.Add(new KeyValuePair<int, string>(content.returnSceneId, contentId));
         }
 
-        returnScenesReadyRequestInProgress = false;
-        if (fallbackContentId == null)
+        if (returnContents.Count == 0)
         {
-            Debug.LogWarning($"[推荐流复访] {source}配置中没有有效的复访 ContentID");
+            returnScenesReadyRequestInProgress = false;
+            Debug.Log($"[推荐流复访] {source}配置中没有有效的复访 ContentID，未提交平台");
             yield break;
         }
 
-        for (int sceneId = 1; sceneId <= 3; sceneId++)
+        Debug.Log($"[推荐流复访] {source}配置计划上报 {returnContents.Count} 个 Scene+ContentID");
+        bool allSucceeded = true;
+        int succeeded = 0;
+        foreach (var entry in returnContents)
         {
-            string contentId;
-            if (!sceneContentIds.TryGetValue(sceneId, out contentId))
-            {
-                contentId = fallbackContentId;
-                Debug.Log($"[推荐流复访] Scene {sceneId} 未配置独立 ContentID，复用默认复访 ID={contentId}");
-            }
-            StoreReturnSceneReady(sceneId, contentId, readyTimestamp);
+            yield return StoreReturnSceneReady(entry.Key, entry.Value, readyTimestamp);
+            var result = storeResults.Find(value => value.scene == entry.Key && value.contentId == entry.Value);
+            if (result != null && result.state == "Succeeded") succeeded++;
+            else allSucceeded = false;
         }
 
-        returnScenesReadyReportedThisSession = true;
-        Debug.Log($"[推荐流复访] 已按{source}配置提交 Scene 1/2/3 三个默认就绪上报");
+        returnScenesReadyRequestInProgress = false;
+        // 必须所有有效条目真实成功；EditorSimulation 不能计为平台成功。
+        returnScenesReadyReportedThisSession = allSucceeded;
+        Debug.Log($"[推荐流复访] 本次计划 {returnContents.Count} 条，平台成功 {succeeded} 条；逐项结果见 ReturnStoreResults");
     }
+
 
     private static List<FeedContentConfig> ConvertRemoteContents(FeedRemoteConfig remote)
     {
@@ -472,26 +487,40 @@ public sealed class FeedRecommendationManager : MonoBehaviour
 
     public static bool IsSimulationId(string value) => !string.IsNullOrEmpty(value) && value.StartsWith("SIM_", StringComparison.OrdinalIgnoreCase);
     public void CancelCurrentCardToHome() { ResetState(); }
-    private static void StoreReturnSceneReady(int sceneId, string contentId, string readyTimestamp)
+    private IEnumerator StoreReturnSceneReady(int sceneId, string contentId, string readyTimestamp)
     {
-        if (IsSimulationId(contentId)) { Debug.Log("[推荐流复访] 占位未提交：" + contentId); return; }
-        // RightValue 使用当前毫秒时间戳，表示该复访内容从现在开始已经可以被平台召回。
-#if UNITY_EDITOR
-        Debug.Log($"[推荐流复访测试] 模拟 StoreFeedData：scene={sceneId}, contentId={contentId}, readyTime={readyTimestamp}");
-#else
-        TT.StoreFeedData(new StoreFeedDataParam
+        if (IsSimulationId(contentId)) yield break;
+        var state = storeResults.Find(value => value.scene == sceneId && value.contentId == contentId);
+        if (state != null && state.state == "Succeeded") yield break;
+        if (state == null) { state = new FeedStoreResult { scene = sceneId, contentId = contentId }; storeResults.Add(state); }
+        for (int attempt = 1; attempt <= 2; attempt++)
         {
-            Scene = sceneId,
-            Status = 1,
-            ContentID = contentId,
-            LeftValue = "timeStampMs",
-            Operator = ">=",
-            RightValue = readyTimestamp,
-            Success = result => Debug.Log($"[推荐流复访] StoreFeedData 成功：scene={sceneId}, contentId={contentId}, result={result}"),
-            Fail = error => Debug.LogError($"[推荐流复访] StoreFeedData 失败：scene={sceneId}, contentId={contentId}, error={error}")
-        });
+            state.attempts = attempt; state.state = "Sending"; state.error = null;
+            ReturnStoreChanged?.Invoke(state);
+#if UNITY_EDITOR
+            state.state = "EditorSimulation";
+            ReturnStoreChanged?.Invoke(state);
+            yield break;
+#else
+            bool done = false, success = false;
+            int currentAttempt = attempt;
+            float deadline = Time.realtimeSinceStartup + 8;
+            Debug.Log($"[推荐流复访] StoreFeedData 请求：scene={sceneId}, contentId={contentId}, attempt={attempt}");
+            try { TT.StoreFeedData(new StoreFeedDataParam {
+                Scene = sceneId, Status = 1, ContentID = contentId,
+                LeftValue = "timeStampMs", Operator = ">=", RightValue = readyTimestamp,
+                Success = result => { if (state.attempts != currentAttempt || done) return; done = true; success = true; Debug.Log($"[推荐流复访] StoreFeedData 成功：scene={sceneId}, contentId={contentId}, result={result}"); },
+                Fail = error => { if (state.attempts != currentAttempt || done) return; done = true; state.error = error.ToString(); Debug.LogWarning($"[推荐流复访] StoreFeedData 失败：scene={sceneId}, contentId={contentId}, error={error}"); }
+            }); }
+            catch (Exception exception) { done = true; state.error = exception.Message; }
+            while (!done && Time.realtimeSinceStartup < deadline) yield return null;
+            if (!done) { done = true; state.error = "平台回调等待超时"; }
+            if (success) { state.state = "Succeeded"; ReturnStoreChanged?.Invoke(state); yield break; }
+            state.state = "Failed"; ReturnStoreChanged?.Invoke(state);
 #endif
+        }
     }
+
 
     private void Awake()
     {
@@ -510,6 +539,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
         {
             if (activeLaunchRequest != null) AbortNativeRequest(activeLaunchRequest);
             activeLaunchRequest = null;
+            viewportController?.Dispose();
             Playback?.Dispose();
             if (isDirectPlay) SessionEnded?.Invoke(context);
             instance = null;
@@ -795,6 +825,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private void HandleAppShow(Dictionary<string, object> args)
     {
         if (!isDirectPlay) return;
+        Viewport.Begin();
         bool wasVisible = isAppVisible;
         isAppVisible = true;
         if (isInFullGame)
@@ -815,6 +846,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private void HandleAppHide()
     {
         if (!isDirectPlay) return;
+        viewportController?.Hide();
         bool wasVisible = isAppVisible;
         isAppVisible = false;
         if (isInFullGame)
@@ -845,6 +877,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private void HandleFeedEnterSignal()
     {
         if (!isDirectPlay || isInFullGame) return;
+        Viewport.Begin();
         if (cardShowDispatched && context != null) CardHidden?.Invoke(context);
         isInFullGame = true;
         isAppVisible = true;
@@ -859,6 +892,7 @@ public sealed class FeedRecommendationManager : MonoBehaviour
     private void HandleFeedExitSignal()
     {
         if (!isDirectPlay || !isInFullGame) return;
+        viewportController?.Hide();
         isInFullGame = false;
         isAppVisible = false;
         isCardVisible = false;
